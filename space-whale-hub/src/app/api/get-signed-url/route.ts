@@ -1,21 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { verifyAuthUser } from '@/lib/auth-server'
+import { parseStoragePublicUrl } from '@/lib/storage-urls'
 
 export const dynamic = 'force-dynamic'
-
-function parseStoragePublicUrl(url: string): { bucket: string; path: string } | null {
-  const marker = '/storage/v1/object/public/'
-  const idx = url.indexOf(marker)
-  if (idx === -1) return null
-  const rest = url.slice(idx + marker.length)
-  const slash = rest.indexOf('/')
-  if (slash <= 0) return null
-  const bucket = rest.slice(0, slash)
-  const path = decodeURIComponent(rest.slice(slash + 1).split('?')[0] || '')
-  if (!bucket || !path) return null
-  return { bucket, path }
-}
 
 export async function POST(request: NextRequest) {
   try {

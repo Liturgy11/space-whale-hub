@@ -26,25 +26,36 @@ USING (
 );
 
 -- ---------------------------------------------------------------------------
--- Posts / archive: keep public buckets, remove listing SELECT policies
--- (public URL /object/public/... does not need these policies)
+-- Posts / archive: public buckets + SELECT so Orbit/Constellation images load.
+-- Advisor may warn about "listing" on these — accept for community media.
+-- Do NOT drop posts/archive SELECT; that breaks public image URLs in practice.
 -- ---------------------------------------------------------------------------
-DROP POLICY IF EXISTS "Anyone can view post media" ON storage.objects;
-DROP POLICY IF EXISTS "Anyone can view posts" ON storage.objects;
-DROP POLICY IF EXISTS "Anyone can read archive files" ON storage.objects;
-DROP POLICY IF EXISTS "Anyone can view archive media" ON storage.objects;
-DROP POLICY IF EXISTS "Anyone can view archive items" ON storage.objects;
-
--- If a combined public-read policy exists, replace with avatars-only so journal
--- is not publicly listable/readable via that catch-all.
 DROP POLICY IF EXISTS "Allow public access to community content" ON storage.objects;
+
+DROP POLICY IF EXISTS "Anyone can view avatars" ON storage.objects;
 CREATE POLICY "Anyone can view avatars"
 ON storage.objects
 FOR SELECT
 TO public
 USING (bucket_id = 'avatars');
 
--- Ensure posts + archive stay public for direct URL access
+DROP POLICY IF EXISTS "Anyone can view post media" ON storage.objects;
+DROP POLICY IF EXISTS "Anyone can view posts" ON storage.objects;
+CREATE POLICY "Anyone can view post media"
+ON storage.objects
+FOR SELECT
+TO public
+USING (bucket_id = 'posts');
+
+DROP POLICY IF EXISTS "Anyone can read archive files" ON storage.objects;
+DROP POLICY IF EXISTS "Anyone can view archive media" ON storage.objects;
+DROP POLICY IF EXISTS "Anyone can view archive items" ON storage.objects;
+CREATE POLICY "Anyone can view archive media"
+ON storage.objects
+FOR SELECT
+TO public
+USING (bucket_id = 'archive');
+
 UPDATE storage.buckets
 SET public = true
 WHERE id IN ('posts', 'archive');

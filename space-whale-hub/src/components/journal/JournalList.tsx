@@ -6,7 +6,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { encryptJournalContent, decryptJournalContent, isEncrypted, getEncryptionStatus } from '@/lib/journal-encryption'
 import { toast } from '@/components/ui/Toast'
 import { Calendar, Heart, Edit, Trash2, Lock, Eye, Share2, X, ChevronLeft, ChevronRight, ZoomIn, Plus, Loader2 } from 'lucide-react'
-import { uploadMultipleMedia } from '@/lib/storage-client'
+import { uploadMedia, uploadMultipleMedia } from '@/lib/storage-client'
 import MoodBoardGallery from '@/components/media/MoodBoardGallery'
 import ReorderableImageGrid from '@/components/media/ReorderableImageGrid'
 import { getMoodBoardDisplayUrls, getMoodBoardImageUrls } from '@/lib/mood-board'
@@ -14,7 +14,11 @@ import EmptyState from '@/components/ui/EmptyState'
 import { SPACE_ILLUSTRATIONS } from '@/lib/space-illustrations'
 import { secureFetch } from '@/lib/secure-fetch'
 import { createSignedUrlMap, getSignedUrls } from '@/lib/signed-urls'
-import { collectJournalMediaUrls, resolveDisplayUrl } from '@/lib/storage-urls'
+import {
+  collectJournalMediaUrls,
+  isJournalStorageUrl,
+  resolveDisplayUrl,
+} from '@/lib/storage-urls'
 
 const JOURNAL_CACHE_KEY = 'swp_journal_cache'
 const JOURNAL_CACHE_TTL = 3 * 60 * 1000 // 3 minutes
@@ -494,6 +498,44 @@ export default function JournalList({ refreshTrigger }: JournalListProps) {
       setShareModalEntry(null)
 
       const imageUrls = getMoodBoardDisplayUrls(entry)
+      const sourceUrls =
+        imageUrls.length > 0
+          ? imageUrls
+          : entry.media_url
+            ? [entry.media_url]
+            : []
+
+      // Journal bucket is private — copy shared media into public posts bucket
+      const publishedUrls: string[] = []
+      const journalSources = sourceUrls.filter(isJournalStorageUrl)
+      const signedMap =
+        journalSources.length > 0
+          ? createSignedUrlMap(await getSignedUrls(journalSources))
+          : {}
+
+      for (const url of sourceUrls) {
+        if (!isJournalStorageUrl(url)) {
+          publishedUrls.push(url)
+          continue
+        }
+        const signedUrl = signedMap[url] || url
+        const mediaRes = await fetch(signedUrl)
+        if (!mediaRes.ok) {
+          throw new Error('Could not read journal media to share')
+        }
+        const blob = await mediaRes.blob()
+        const filename =
+          url.split('/').pop()?.split('?')[0] || `shared-${Date.now()}.jpg`
+        const file = new File([blob], filename, {
+          type: blob.type || 'image/jpeg',
+        })
+        const uploaded = await uploadMedia(
+          file,
+          { category: 'posts', filename: `${Date.now()}-${filename}` },
+          user.id
+        )
+        publishedUrls.push(uploaded.url)
+      }
 
       const response = await secureFetch('/api/create-post-secure', {
         method: 'POST',
@@ -504,8 +546,8 @@ export default function JournalList({ refreshTrigger }: JournalListProps) {
           content: description.trim(),
           tags: [],
           content_warning: undefined,
-          media_urls: imageUrls.length > 0 ? imageUrls : undefined,
-          media_url: imageUrls[0] || entry.media_url || undefined,
+          media_urls: publishedUrls.length > 0 ? publishedUrls : undefined,
+          media_url: publishedUrls[0] || undefined,
           media_type: entry.media_type || undefined,
           userId: user.id
         })

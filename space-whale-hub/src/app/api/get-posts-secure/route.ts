@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { assertMatchingUserId, verifyAuthUserOptional } from '@/lib/auth-server'
+import {
+  isJournalStorageUrl,
+  parseStoragePublicUrl,
+} from '@/lib/storage-urls'
 
 export const dynamic = 'force-dynamic'
 
@@ -8,6 +12,50 @@ const POST_COLUMNS =
   'id, content, tags, content_warning_text, media_url, media_urls, media_type, created_at, user_id'
 
 const POST_COLUMNS_WITH_PIN = `${POST_COLUMNS}, pinned_at`
+
+/** Orbit posts shared from Inner Space still store journal URLs; sign them for display. */
+async function withSignedJournalMedia(
+  posts: any[],
+  supabaseAdmin: ReturnType<typeof getSupabaseAdmin>
+) {
+  const journalUrls = new Set<string>()
+  for (const post of posts) {
+    if (post.media_url && isJournalStorageUrl(post.media_url)) {
+      journalUrls.add(post.media_url)
+    }
+    for (const url of post.media_urls || []) {
+      if (url && isJournalStorageUrl(url)) journalUrls.add(url)
+    }
+    for (const tag of post.tags || []) {
+      if (typeof tag === 'string' && isJournalStorageUrl(tag)) journalUrls.add(tag)
+    }
+  }
+
+  if (journalUrls.size === 0) return posts
+
+  const signedMap: Record<string, string> = {}
+  await Promise.all(
+    Array.from(journalUrls).map(async (url) => {
+      const parsed = parseStoragePublicUrl(url)
+      if (!parsed || parsed.bucket !== 'journal') return
+      const { data, error } = await supabaseAdmin.storage
+        .from('journal')
+        .createSignedUrl(parsed.path, 60 * 60 * 24)
+      if (!error && data?.signedUrl) signedMap[url] = data.signedUrl
+    })
+  )
+
+  if (Object.keys(signedMap).length === 0) return posts
+
+  return posts.map((post) => ({
+    ...post,
+    media_url: signedMap[post.media_url] || post.media_url,
+    media_urls: (post.media_urls || []).map(
+      (url: string) => signedMap[url] || url
+    ),
+    tags: (post.tags || []).map((tag: string) => signedMap[tag] || tag),
+  }))
+}
 
 async function fetchFeedViaRpc(
   supabaseAdmin: ReturnType<typeof getSupabaseAdmin>,
@@ -159,6 +207,8 @@ export async function GET(request: NextRequest) {
       console.warn('Feed RPC unavailable, using legacy queries:', rpcError)
       enriched = await fetchFeedLegacy(supabaseAdmin, userId, limit)
     }
+
+    enriched = await withSignedJournalMedia(enriched, supabaseAdmin)
 
     const cacheHeaders = userId
       ? { 'Cache-Control': 'private, max-age=30, stale-while-revalidate=60' }

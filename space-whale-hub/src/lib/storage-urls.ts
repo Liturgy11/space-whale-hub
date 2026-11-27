@@ -11,6 +11,23 @@ export function isJournalStorageUrl(url: string): boolean {
   return isSupabasePublicStorageUrl(url) && url.includes('/object/public/journal/')
 }
 
+/** Parse bucket + object path from a Supabase public storage URL. */
+export function parseStoragePublicUrl(
+  url: string
+): { bucket: string; path: string } | null {
+  if (typeof url !== 'string') return null
+  const marker = '/storage/v1/object/public/'
+  const idx = url.indexOf(marker)
+  if (idx === -1) return null
+  const rest = url.slice(idx + marker.length)
+  const slash = rest.indexOf('/')
+  if (slash <= 0) return null
+  const bucket = rest.slice(0, slash)
+  const path = decodeURIComponent(rest.slice(slash + 1).split('?')[0] || '')
+  if (!bucket || !path) return null
+  return { bucket, path }
+}
+
 /** Collect unique journal (or all public storage) https URLs from journal entries. */
 export function collectJournalMediaUrls(entries: Array<{
   media_url?: string | null

@@ -42,7 +42,7 @@ interface FeedListProps {
   refreshTrigger?: number
 }
 
-const CACHE_KEY = 'swp_feed_cache'
+const CACHE_KEY = 'swp_feed_cache_v2'
 const CACHE_TTL = 5 * 60 * 1000 // 5 minutes
 
 function readCache(): Post[] | null {
