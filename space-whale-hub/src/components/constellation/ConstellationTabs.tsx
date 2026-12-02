@@ -5,10 +5,19 @@ import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
 import ArchivePage from '@/components/archive/ArchivePage'
+import GalleryPage from '@/components/gallery/GalleryPage'
 import SpacePageHeader from '@/components/layout/SpacePageHeader'
 import MycelialNetwork from './MycelialNetwork'
 import SporeForm from './SporeForm'
-import { X } from 'lucide-react'
+import { Image as ImageIcon, X } from 'lucide-react'
+
+type ConstellationTab = 'gallery' | 'archive' | 'network'
+
+/** Gallery is the default landing tab; ?tab=archive and ?tab=network still work. */
+function parseTab(value: string | null): ConstellationTab {
+  if (value === 'archive' || value === 'network') return value
+  return 'gallery'
+}
 
 function TabIcon({ src, className = 'h-4 w-4' }: { src: string; className?: string }) {
   return (
@@ -26,12 +35,12 @@ function TabIcon({ src, className = 'h-4 w-4' }: { src: string; className?: stri
 export default function ConstellationTabs() {
   const { user } = useAuth()
   const searchParams = useSearchParams()
-  const [tab, setTab] = useState<'archive' | 'network'>(
-    () => (searchParams.get('tab') === 'network' ? 'network' : 'archive')
+  const [tab, setTab] = useState<ConstellationTab>(
+    () => parseTab(searchParams.get('tab'))
   )
 
   useEffect(() => {
-    setTab(searchParams.get('tab') === 'network' ? 'network' : 'archive')
+    setTab(parseTab(searchParams.get('tab')))
   }, [searchParams])
   const [showSporeForm, setShowSporeForm] = useState(false)
   const [sporeKey, setSporeKey] = useState(0) // bump to re-fetch network after save
@@ -39,7 +48,7 @@ export default function ConstellationTabs() {
 
   return (
     <div>
-      {tab === 'archive' && (
+      {(tab === 'archive' || tab === 'gallery') && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
           <SpacePageHeader
             iconSrc="/illustrations/star.png"
@@ -54,8 +63,19 @@ export default function ConstellationTabs() {
       <div className={`sticky top-16 z-40 bg-white/80 backdrop-blur-md border-b border-space-whale-lavender/20 ${tab === 'network' ? 'mt-2 sm:mt-4' : ''}`}>
         <div className="max-w-5xl mx-auto px-4 flex gap-0">
           <button
+            onClick={() => setTab('gallery')}
+            className={`inline-flex items-center gap-2 px-4 sm:px-6 py-3.5 text-sm font-space-whale-accent transition-all border-b-2 ${
+              tab === 'gallery'
+                ? 'border-space-whale-purple text-space-whale-purple'
+                : 'border-transparent text-space-whale-navy/60 hover:text-space-whale-navy'
+            }`}
+          >
+            <ImageIcon className="h-4 w-4" aria-hidden />
+            Gallery
+          </button>
+          <button
             onClick={() => setTab('archive')}
-            className={`inline-flex items-center gap-2 px-6 py-3.5 text-sm font-space-whale-accent transition-all border-b-2 ${
+            className={`inline-flex items-center gap-2 px-4 sm:px-6 py-3.5 text-sm font-space-whale-accent transition-all border-b-2 ${
               tab === 'archive'
                 ? 'border-space-whale-purple text-space-whale-purple'
                 : 'border-transparent text-space-whale-navy/60 hover:text-space-whale-navy'
@@ -66,7 +86,7 @@ export default function ConstellationTabs() {
           </button>
           <button
             onClick={() => setTab('network')}
-            className={`inline-flex items-center gap-2 px-6 py-3.5 text-sm font-space-whale-accent transition-all border-b-2 ${
+            className={`inline-flex items-center gap-2 px-4 sm:px-6 py-3.5 text-sm font-space-whale-accent transition-all border-b-2 ${
               tab === 'network'
                 ? 'border-space-whale-purple text-space-whale-purple'
                 : 'border-transparent text-space-whale-navy/60 hover:text-space-whale-navy'
@@ -79,6 +99,7 @@ export default function ConstellationTabs() {
       </div>
 
       {/* Tab content */}
+      {tab === 'gallery' && <GalleryPage />}
       {tab === 'archive' && <ArchivePage />}
 
       {tab === 'network' && (
