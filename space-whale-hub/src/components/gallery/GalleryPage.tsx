@@ -54,9 +54,16 @@ export default function GalleryPage() {
   const [removing, setRemoving] = useState(false)
   const touchStart = useRef<{ x: number; y: number } | null>(null)
 
-  const loadPieces = useCallback(async () => {
+  /**
+   * `fresh` bypasses the CDN cache on the list endpoint, so a piece that was just
+   * added or removed shows straight away rather than after the cache expires.
+   */
+  const loadPieces = useCallback(async (fresh = false) => {
     try {
-      const res = await fetch('/api/get-gallery-pieces')
+      const url = fresh
+        ? `/api/get-gallery-pieces?t=${Date.now()}`
+        : '/api/get-gallery-pieces'
+      const res = await fetch(url, { cache: 'no-store' })
       const json = await res.json()
       if (!res.ok || !json.success) throw new Error(json.error || 'Could not load the gallery')
       setPieces(json.data as GalleryPiece[])
@@ -135,7 +142,7 @@ export default function GalleryPage() {
       const json = await res.json()
       if (!res.ok || !json.success) throw new Error(json.error || 'Could not remove piece')
       setOpenIndex(null)
-      await loadPieces()
+      await loadPieces(true)
     } catch (err) {
       window.alert(err instanceof Error ? err.message : 'Could not remove piece')
     } finally {
@@ -317,7 +324,7 @@ export default function GalleryPage() {
       {showUpload && (
         <GalleryUploadModal
           onClose={() => setShowUpload(false)}
-          onCreated={loadPieces}
+          onCreated={() => loadPieces(true)}
         />
       )}
     </div>
