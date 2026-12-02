@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight, Plus, Trash2, X } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { secureFetch } from '@/lib/secure-fetch'
@@ -52,7 +53,12 @@ export default function GalleryPage() {
   const [revealed, setRevealed] = useState<Set<string>>(() => new Set())
   const [showUpload, setShowUpload] = useState(false)
   const [removing, setRemoving] = useState(false)
+  const [mounted, setMounted] = useState(false)
   const touchStart = useRef<{ x: number; y: number } | null>(null)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   /**
    * `fresh` bypasses the CDN cache on the list endpoint, so a piece that was just
@@ -217,16 +223,19 @@ export default function GalleryPage() {
         </div>
       )}
 
-      {/* Detail view: full image first, optional info beneath. Swipe or arrow to move. */}
-      {open && openIndex !== null && (
+      {/* Detail view: portalled to body so it sits above top header and mobile nav */}
+      {mounted && open && openIndex !== null && createPortal(
         <div
-          className="fixed inset-0 z-[9999] flex flex-col bg-space-whale-navy/95 backdrop-blur-sm"
+          className="fixed inset-0 z-[9999] flex flex-col overflow-y-auto overscroll-contain bg-space-whale-navy/95 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-label={open.title || 'Gallery piece'}
           onClick={() => setOpenIndex(null)}
         >
-          <div className="flex items-center justify-between px-4 py-3">
+          <div
+            className="sticky top-0 z-10 flex items-center justify-between bg-space-whale-navy/85 px-4 py-3 backdrop-blur-sm"
+            onClick={(e) => e.stopPropagation()}
+          >
             <span className="text-xs text-white/60 font-space-whale-body">
               {openIndex + 1} / {count}
             </span>
@@ -234,10 +243,7 @@ export default function GalleryPage() {
               {isAdmin && (
                 <button
                   type="button"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    removeOpenPiece()
-                  }}
+                  onClick={removeOpenPiece}
                   disabled={removing}
                   className="rounded-full p-2 text-white/70 hover:text-red-300 hover:bg-white/10 transition-colors disabled:opacity-40"
                   aria-label="Remove this piece"
@@ -249,17 +255,16 @@ export default function GalleryPage() {
               <button
                 type="button"
                 onClick={() => setOpenIndex(null)}
-                className="rounded-full p-2 text-white/80 hover:text-white hover:bg-white/10 transition-colors"
+                className="rounded-full p-2 text-white/90 hover:text-white hover:bg-white/10 transition-colors"
                 aria-label="Close"
               >
-                <X className="h-5 w-5" />
+                <X className="h-6 w-6" />
               </button>
             </div>
           </div>
 
           <div
-            className="relative flex min-h-0 flex-1 items-center justify-center px-12"
-            onClick={(e) => e.stopPropagation()}
+            className="relative flex flex-1 flex-col items-center justify-center px-4 sm:px-14 py-4"
             onTouchStart={onTouchStart}
             onTouchEnd={onTouchEnd}
           >
@@ -267,7 +272,10 @@ export default function GalleryPage() {
               <>
                 <button
                   type="button"
-                  onClick={() => goTo(-1)}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    goTo(-1)
+                  }}
                   className="absolute left-2 top-1/2 hidden -translate-y-1/2 rounded-full p-2 text-white/80 hover:text-white hover:bg-white/10 transition-colors sm:block"
                   aria-label="Previous piece"
                 >
@@ -275,7 +283,10 @@ export default function GalleryPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => goTo(1)}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    goTo(1)
+                  }}
                   className="absolute right-2 top-1/2 hidden -translate-y-1/2 rounded-full p-2 text-white/80 hover:text-white hover:bg-white/10 transition-colors sm:block"
                   aria-label="Next piece"
                 >
@@ -284,48 +295,52 @@ export default function GalleryPage() {
               </>
             )}
 
-            <ContentNoteGate
-              piece={open}
-              revealed={revealed.has(open.id)}
-              onReveal={() => reveal(open.id)}
-            >
-              <img
-                src={open.src}
-                alt={open.description || open.title || 'Gallery piece'}
-                width={open.width}
-                height={open.height}
-                className="max-h-[68vh] w-auto max-w-full select-none rounded-lg object-contain"
-                draggable={false}
-              />
-            </ContentNoteGate>
-          </div>
-
-          {hasInfo(open) && (
-            <div
-              className="max-h-[30vh] overflow-y-auto px-6 py-4 font-space-whale-body text-white"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {open.title && <h2 className="text-lg font-space-whale-heading">{open.title}</h2>}
-              {(open.medium || open.attribution) && (
-                <p className="mt-1 text-sm text-white/70">
-                  {[open.attribution, open.medium].filter(Boolean).join(' · ')}
-                </p>
-              )}
-              {open.description && (
-                <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-white/85">
-                  {open.description}
-                </p>
-              )}
+            <div onClick={(e) => e.stopPropagation()}>
+              <ContentNoteGate
+                piece={open}
+                revealed={revealed.has(open.id)}
+                onReveal={() => reveal(open.id)}
+              >
+                <img
+                  src={open.src}
+                  alt={open.description || open.title || 'Gallery piece'}
+                  width={open.width}
+                  height={open.height}
+                  className="max-h-[72dvh] w-auto max-w-full select-none rounded-lg object-contain"
+                  draggable={false}
+                />
+              </ContentNoteGate>
             </div>
-          )}
-        </div>
+
+            {hasInfo(open) && (
+              <div
+                className="w-full max-w-2xl px-2 pt-5 pb-8 font-space-whale-body text-white"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {open.title && <h2 className="text-lg font-space-whale-heading">{open.title}</h2>}
+                {(open.medium || open.attribution) && (
+                  <p className="mt-1 text-sm text-white/70">
+                    {[open.attribution, open.medium].filter(Boolean).join(' · ')}
+                  </p>
+                )}
+                {open.description && (
+                  <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-white/85">
+                    {open.description}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        </div>,
+        document.body
       )}
 
-      {showUpload && (
+      {mounted && showUpload && createPortal(
         <GalleryUploadModal
           onClose={() => setShowUpload(false)}
           onCreated={() => loadPieces(true)}
-        />
+        />,
+        document.body
       )}
     </div>
   )
