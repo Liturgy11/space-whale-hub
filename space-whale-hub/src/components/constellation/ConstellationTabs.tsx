@@ -9,7 +9,7 @@ import GalleryPage from '@/components/gallery/GalleryPage'
 import SpacePageHeader from '@/components/layout/SpacePageHeader'
 import MycelialNetwork from './MycelialNetwork'
 import SporeForm from './SporeForm'
-import { Image as ImageIcon, X } from 'lucide-react'
+import { X } from 'lucide-react'
 
 type ConstellationTab = 'gallery' | 'archive' | 'network'
 
@@ -70,7 +70,7 @@ export default function ConstellationTabs() {
                 : 'border-transparent text-space-whale-navy/60 hover:text-space-whale-navy'
             }`}
           >
-            <ImageIcon className="h-4 w-4" aria-hidden />
+            <TabIcon src="/illustrations/pink-stack.png" />
             Gallery
           </button>
           <button
