@@ -30,6 +30,7 @@ export default function PostForm({ onPostCreated, onCancel }: PostFormProps) {
   const [tags, setTags] = useState('')
   const [contentWarning, setContentWarning] = useState('')
   const [hasContentWarning, setHasContentWarning] = useState(false)
+  const [showMoreOptions, setShowMoreOptions] = useState(false)
   const [mediaItems, setMediaItems] = useState<MediaItem[]>([])
   const [uploadingMedia, setUploadingMedia] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -287,24 +288,48 @@ export default function PostForm({ onPostCreated, onCancel }: PostFormProps) {
         )}
 
         <div>
-          <label className="block text-sm font-medium text-space-whale-navy mb-1.5 font-space-whale-body">
-            What&apos;s forming in you?
-          </label>
           <textarea
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            placeholder="Write freely..."
+            placeholder="Add some context for the community..."
             autoFocus
             className="mobile-textarea w-full px-4 py-3 border border-space-whale-lavender/30 rounded-lg form-surface text-space-whale-navy focus:ring-2 focus:ring-space-whale-purple focus:border-transparent resize-none font-space-whale-body"
-            rows={5}
+            rows={4}
             maxLength={2000}
           />
-          <div className="flex justify-end mt-1.5">
-            <span className="text-xs text-space-whale-purple font-space-whale-body">
-              {content.length}/2,000 characters
-            </span>
-          </div>
+          {content.length > 1800 && (
+            <div className="flex justify-end mt-1.5">
+              <span className="text-xs text-space-whale-purple font-space-whale-body">
+                {content.length}/2,000
+              </span>
+            </div>
+          )}
         </div>
+
+        {!(showMoreOptions || tags || hasContentWarning) && (
+          <button
+            type="button"
+            onClick={() => setShowMoreOptions(true)}
+            className="text-sm text-space-whale-purple hover:underline font-space-whale-body touch-manipulation"
+          >
+            + Add tags or a content warning
+          </button>
+        )}
+
+        {(showMoreOptions || tags || hasContentWarning) && (
+        <div>
+          <label className="block text-sm font-medium text-space-whale-navy mb-1.5 font-space-whale-body">
+            Tags <span className="text-space-whale-purple/60 font-normal">(optional)</span>
+          </label>
+          <input
+            type="text"
+            value={tags}
+            onChange={(e) => setTags(e.target.value)}
+            placeholder="e.g. poetry, nature, process"
+            className="mobile-input w-full px-4 py-3 border border-space-whale-lavender/30 rounded-lg form-surface text-space-whale-navy focus:ring-2 focus:ring-space-whale-purple focus:border-transparent font-space-whale-body"
+          />
+        </div>
+        )}
 
         <div>
           <label className="block text-sm font-medium text-space-whale-navy mb-1.5 font-space-whale-body">
@@ -319,6 +344,7 @@ export default function PostForm({ onPostCreated, onCancel }: PostFormProps) {
           />
         </div>
 
+        {(showMoreOptions || tags || hasContentWarning) && (
         <div className="space-y-2">
           <button
             type="button"
@@ -350,11 +376,9 @@ export default function PostForm({ onPostCreated, onCancel }: PostFormProps) {
             />
           )}
         </div>
+        )}
 
         <div>
-          <label className="block text-sm font-medium text-space-whale-navy mb-2 font-space-whale-body">
-            Media <span className="text-space-whale-purple/60 font-normal">(optional)</span>
-          </label>
 
           <input
             ref={fileInputRef}
@@ -373,19 +397,12 @@ export default function PostForm({ onPostCreated, onCancel }: PostFormProps) {
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
-              className={`border-2 border-dashed rounded-lg p-4 text-center transition-colors ${
+              className={`flex justify-center rounded-lg border border-dashed p-3 transition-colors ${
                 isDragging
                   ? 'border-space-whale-purple bg-space-whale-lavender/20'
                   : 'border-space-whale-lavender/30 hover:border-space-whale-purple/50'
               } ${uploadingMedia ? 'opacity-60 pointer-events-none' : ''}`}
             >
-              <Upload className="h-7 w-7 text-space-whale-purple mx-auto mb-1.5" />
-              <p className="text-sm text-space-whale-navy mb-1 font-space-whale-body">
-                Add photos or a video
-              </p>
-              <p className="text-xs text-space-whale-purple/80 mb-2 font-space-whale-body">
-                Up to {MAX_POST_IMAGES} images · or one video (2–3 min readings auto-compress)
-              </p>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
@@ -400,7 +417,7 @@ export default function PostForm({ onPostCreated, onCancel }: PostFormProps) {
                 ) : (
                   <>
                     <Upload className="h-4 w-4 mr-2 inline" />
-                    Choose Media
+                    Add photos or video
                   </>
                 )}
               </button>
