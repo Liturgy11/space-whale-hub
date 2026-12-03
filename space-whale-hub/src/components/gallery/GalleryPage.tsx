@@ -192,9 +192,9 @@ export default function GalleryPage() {
 
       {/* Image-first grid: no titles on tiles, natural proportions kept */}
       {!loading && pieces.length > 0 && (
-        <div className="columns-2 md:columns-3 gap-3">
+        <div className="columns-2 md:columns-3 gap-5">
           {pieces.map((piece, index) => (
-            <div key={piece.id} className="mb-3 break-inside-avoid">
+            <div key={piece.id} className="mb-5 break-inside-avoid">
               <ContentNoteGate
                 piece={piece}
                 revealed={revealed.has(piece.id)}
