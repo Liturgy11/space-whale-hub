@@ -152,10 +152,15 @@ export default function PostCard({ post, onLike, onComment, onEdit, onDelete, on
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="flex items-center space-x-2">
+            <div className="flex items-baseline gap-2 min-w-0 flex-wrap">
               <h3 className="font-space-whale-subheading text-space-whale-navy text-sm sm:text-base truncate">
                 {post.author.display_name}
               </h3>
+              {post.author.pronouns && (
+                <span className="text-xs sm:text-sm font-space-whale-body text-space-whale-purple/80 flex-shrink-0">
+                  {post.author.pronouns}
+                </span>
+              )}
               {post.content_warning && (
                 <span className="inline-flex items-center space-x-1 px-2 py-0.5 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 rounded-full text-xs font-medium flex-shrink-0">
                   <AlertCircle className="h-3 w-3" />
@@ -163,11 +168,10 @@ export default function PostCard({ post, onLike, onComment, onEdit, onDelete, on
                 </span>
               )}
             </div>
-            <p className="text-xs sm:text-sm font-space-whale-body text-space-whale-purple">
+            <p className="text-xs sm:text-sm font-space-whale-body text-space-whale-purple truncate">
               {post.pinned && (
                 <span className="font-space-whale-accent text-space-whale-navy">Pinned · </span>
               )}
-              {post.author.pronouns && `${post.author.pronouns} • `}
               {post.author.country && `${post.author.country} Country • `}
               {formatDate(post.created_at)}
             </p>

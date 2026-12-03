@@ -36,10 +36,19 @@ function CommunityFeedContent() {
           iconSrc="/illustrations/star-baby.png"
           title="Community Orbit"
           description="A space to share your creations and reflections, and connect with others."
+          actions={
+            <button
+              onClick={handleShareClick}
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-full bg-space-whale-navy text-white font-space-whale-accent text-sm shadow-md hover:bg-space-whale-navy/80 hover:-translate-y-0.5 transition-all duration-200"
+            >
+              <Plus className="h-4 w-4" />
+              Share
+            </button>
+          }
         >
           {/* Mycelial Network banner */}
           {showNetworkBanner && (
-            <div className="mt-4 sm:mt-6 mb-6 flex items-start justify-between gap-3 bg-gradient-to-r from-space-whale-lavender/30 to-accent-pink/20 border border-space-whale-lavender/40 rounded-xl px-4 py-3">
+            <div className="mt-4 sm:mt-6 flex items-start justify-between gap-3 bg-gradient-to-r from-space-whale-lavender/30 to-accent-pink/20 border border-space-whale-lavender/40 rounded-xl px-4 py-3">
               <SpaceIllustration
                 src={SPACE_ILLUSTRATIONS.mycelialNetwork}
                 className="h-6 w-6 flex-shrink-0 mt-0.5"
@@ -63,17 +72,6 @@ function CommunityFeedContent() {
               </button>
             </div>
           )}
-
-          {/* Share Button */}
-          <div className="mt-5 mb-6 sm:mb-8 flex justify-center">
-            <button
-              onClick={handleShareClick}
-              className="inline-flex items-center justify-center gap-2 px-8 py-2.5 min-h-[44px] rounded-full bg-space-whale-navy text-white font-space-whale-accent text-sm shadow-md hover:bg-space-whale-navy/80 hover:-translate-y-0.5 transition-all duration-200"
-            >
-              <Plus className="h-4 w-4" />
-              Share
-            </button>
-          </div>
         </SpacePageHeader>
 
 
