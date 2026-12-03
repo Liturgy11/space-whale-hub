@@ -24,6 +24,18 @@ export interface GalleryPiece {
   contentNote?: string | null
 }
 
+/** What the admin edit form needs, including fields the public API withholds. */
+export interface EditableGalleryPiece {
+  id: string
+  src: string
+  title: string | null
+  medium: string | null
+  description: string | null
+  artistName: string | null
+  namePreference: GalleryNamePreference
+  contentNote: string | null
+}
+
 /** Browser-side admin check. The server enforces this again on every write. */
 export const GALLERY_ADMIN_EMAIL = 'lizwamc@gmail.com'
 

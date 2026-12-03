@@ -2,10 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronLeft, ChevronRight, Plus, Trash2, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { secureFetch } from '@/lib/secure-fetch'
-import { GALLERY_ADMIN_EMAIL, type GalleryPiece } from '@/lib/gallery-pieces'
+import {
+  GALLERY_ADMIN_EMAIL,
+  type EditableGalleryPiece,
+  type GalleryPiece,
+} from '@/lib/gallery-pieces'
 import GalleryUploadModal from './GalleryUploadModal'
 
 const SWIPE_THRESHOLD_PX = 50
@@ -52,6 +56,8 @@ export default function GalleryPage() {
   const [openIndex, setOpenIndex] = useState<number | null>(null)
   const [revealed, setRevealed] = useState<Set<string>>(() => new Set())
   const [showUpload, setShowUpload] = useState(false)
+  const [editing, setEditing] = useState<EditableGalleryPiece | null>(null)
+  const [editLoading, setEditLoading] = useState(false)
   const [removing, setRemoving] = useState(false)
   const [mounted, setMounted] = useState(false)
   const touchStart = useRef<{ x: number; y: number } | null>(null)
@@ -156,6 +162,30 @@ export default function GalleryPage() {
     }
   }
 
+  const openEditor = async () => {
+    if (!open) return
+    setEditLoading(true)
+    try {
+      const res = await secureFetch('/api/gallery/get-piece', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: open.id }),
+      })
+      const json = await res.json()
+      if (!res.ok || !json.success) throw new Error(json.error || 'Could not open this piece')
+      setEditing(json.data as EditableGalleryPiece)
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : 'Could not open this piece')
+    } finally {
+      setEditLoading(false)
+    }
+  }
+
+  const closeEditor = () => {
+    setShowUpload(false)
+    setEditing(null)
+  }
+
   const hasInfo = (piece: GalleryPiece) =>
     Boolean(piece.title || piece.medium || piece.description || piece.attribution)
 
@@ -240,6 +270,21 @@ export default function GalleryPage() {
               {openIndex + 1} / {count}
             </span>
             <div className="flex items-center gap-1">
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    openEditor()
+                  }}
+                  disabled={editLoading}
+                  className="rounded-full p-2 text-white/70 hover:text-white hover:bg-white/10 transition-colors disabled:opacity-40"
+                  aria-label="Edit this piece"
+                  title="Edit this piece"
+                >
+                  <Pencil className="h-5 w-5" />
+                </button>
+              )}
               {isAdmin && (
                 <button
                   type="button"
@@ -335,10 +380,11 @@ export default function GalleryPage() {
         document.body
       )}
 
-      {mounted && showUpload && createPortal(
+      {mounted && (showUpload || editing) && createPortal(
         <GalleryUploadModal
-          onClose={() => setShowUpload(false)}
-          onCreated={() => loadPieces(true)}
+          editing={editing}
+          onClose={closeEditor}
+          onSaved={() => loadPieces(true)}
         />,
         document.body
       )}
