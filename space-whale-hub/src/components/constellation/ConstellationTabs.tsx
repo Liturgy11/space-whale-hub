@@ -64,7 +64,7 @@ export default function ConstellationTabs() {
         <div className="max-w-5xl mx-auto px-4 flex gap-0">
           <button
             onClick={() => setTab('gallery')}
-            className={`inline-flex items-center gap-2 px-4 sm:px-6 py-3.5 text-sm font-space-whale-accent transition-all border-b-2 ${
+            className={`inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap px-2 sm:px-6 py-3.5 text-[13px] sm:text-sm font-space-whale-accent transition-all border-b-2 ${
               tab === 'gallery'
                 ? 'border-space-whale-purple text-space-whale-purple'
                 : 'border-transparent text-space-whale-navy/60 hover:text-space-whale-navy'
@@ -75,7 +75,7 @@ export default function ConstellationTabs() {
           </button>
           <button
             onClick={() => setTab('archive')}
-            className={`inline-flex items-center gap-2 px-4 sm:px-6 py-3.5 text-sm font-space-whale-accent transition-all border-b-2 ${
+            className={`inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap px-2 sm:px-6 py-3.5 text-[13px] sm:text-sm font-space-whale-accent transition-all border-b-2 ${
               tab === 'archive'
                 ? 'border-space-whale-purple text-space-whale-purple'
                 : 'border-transparent text-space-whale-navy/60 hover:text-space-whale-navy'
@@ -86,7 +86,7 @@ export default function ConstellationTabs() {
           </button>
           <button
             onClick={() => setTab('network')}
-            className={`inline-flex items-center gap-2 px-4 sm:px-6 py-3.5 text-sm font-space-whale-accent transition-all border-b-2 ${
+            className={`inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap px-2 sm:px-6 py-3.5 text-[13px] sm:text-sm font-space-whale-accent transition-all border-b-2 ${
               tab === 'network'
                 ? 'border-space-whale-purple text-space-whale-purple'
                 : 'border-transparent text-space-whale-navy/60 hover:text-space-whale-navy'
