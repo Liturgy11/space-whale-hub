@@ -134,7 +134,7 @@ export default function PostCard({ post, onLike, onComment, onEdit, onDelete, on
   }, [lightboxOpen, lightboxIndex, lightboxImages])
 
   return (
-    <div className="bg-lofi-card rounded-xl shadow-lg p-3 sm:p-4 rainbow-border-soft mobile-card">
+    <div className="bg-lofi-card rounded-xl shadow-lg p-3 sm:p-4 rainbow-border-soft">
       {/* Post Header */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center space-x-2 sm:space-x-3 flex-1 min-w-0">
