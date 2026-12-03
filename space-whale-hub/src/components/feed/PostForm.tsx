@@ -293,7 +293,7 @@ export default function PostForm({ onPostCreated, onCancel }: PostFormProps) {
             onChange={(e) => setContent(e.target.value)}
             placeholder="Add some context for the community..."
             autoFocus
-            className="mobile-textarea w-full px-4 py-3 border border-space-whale-lavender/30 rounded-lg form-surface text-space-whale-navy focus:ring-2 focus:ring-space-whale-purple focus:border-transparent resize-none font-space-whale-body"
+            className="mobile-textarea w-full px-4 py-3 rounded-xl border border-space-whale-lavender/50 bg-space-whale-lavender/15 text-space-whale-navy placeholder:text-space-whale-navy/40 shadow-sm focus:outline-none focus:ring-2 focus:ring-space-whale-purple/40 focus:border-space-whale-purple/50 focus:bg-space-whale-lavender/20 transition-colors resize-none font-space-whale-body"
             rows={4}
             maxLength={2000}
           />
@@ -326,23 +326,10 @@ export default function PostForm({ onPostCreated, onCancel }: PostFormProps) {
             value={tags}
             onChange={(e) => setTags(e.target.value)}
             placeholder="e.g. poetry, nature, process"
-            className="mobile-input w-full px-4 py-3 border border-space-whale-lavender/30 rounded-lg form-surface text-space-whale-navy focus:ring-2 focus:ring-space-whale-purple focus:border-transparent font-space-whale-body"
+            className="mobile-input w-full px-4 py-3 rounded-lg border border-space-whale-lavender/50 bg-space-whale-lavender/15 text-space-whale-navy placeholder:text-space-whale-navy/40 focus:outline-none focus:ring-2 focus:ring-space-whale-purple/40 focus:border-space-whale-purple/50 focus:bg-space-whale-lavender/20 transition-colors font-space-whale-body"
           />
         </div>
         )}
-
-        <div>
-          <label className="block text-sm font-medium text-space-whale-navy mb-1.5 font-space-whale-body">
-            Tags <span className="text-space-whale-purple/60 font-normal">(optional)</span>
-          </label>
-          <input
-            type="text"
-            value={tags}
-            onChange={(e) => setTags(e.target.value)}
-            placeholder="e.g. poetry, nature, process"
-            className="mobile-input w-full px-4 py-3 border border-space-whale-lavender/30 rounded-lg form-surface text-space-whale-navy focus:ring-2 focus:ring-space-whale-purple focus:border-transparent font-space-whale-body"
-          />
-        </div>
 
         {(showMoreOptions || tags || hasContentWarning) && (
         <div className="space-y-2">
