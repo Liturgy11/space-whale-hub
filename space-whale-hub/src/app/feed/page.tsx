@@ -1,7 +1,7 @@
 'use client'
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Plus, X } from "lucide-react";
 import AppShell from "@/components/layout/AppShell";
 import SpacePageHeader from "@/components/layout/SpacePageHeader";
@@ -10,74 +10,15 @@ import { SPACE_ILLUSTRATIONS } from "@/lib/space-illustrations";
 import PostForm from "@/components/feed/PostForm";
 import FeedList from "@/components/feed/FeedList";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
-import FirstPostModal from "@/components/FirstPostModal";
-import { secureFetch } from "@/lib/secure-fetch";
-
 function CommunityFeedContent() {
   const { user, loading: authLoading } = useRequireAuth();
   const [showPostForm, setShowPostForm] = useState(false);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
-  const [showFirstPostNote, setShowFirstPostNote] = useState(false);
-  const [acknowledgedThisSession, setAcknowledgedThisSession] = useState(false);
-  const [firstPostAckAt, setFirstPostAckAt] = useState<string | null>(null);
   const [showNetworkBanner, setShowNetworkBanner] = useState(() => {
     if (typeof window === 'undefined') return false;
     return !localStorage.getItem('network_banner_dismissed');
   });
-  useEffect(() => {
-    if (!user) {
-      setFirstPostAckAt(null);
-      return;
-    }
-
-    let cancelled = false;
-
-    (async () => {
-      try {
-        const res = await secureFetch('/api/get-profile-secure');
-        const result = await res.json();
-        if (!cancelled && result.success) {
-          setFirstPostAckAt(result.data?.first_post_ack_at ?? null);
-        }
-      } catch {
-        // ignore — session flag still prevents re-show
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [user]);
-
-  function hasAcknowledged(): boolean {
-    if (!user) return true;
-    if (acknowledgedThisSession) return true;
-    return Boolean(firstPostAckAt);
-  }
-
-  async function acknowledgeFirstPost() {
-    setAcknowledgedThisSession(true);
-    if (!user) return;
-    try {
-      await secureFetch('/api/update-profile-secure', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userId: user.id,
-          first_post_ack_at: new Date().toISOString(),
-        }),
-      });
-      setFirstPostAckAt(new Date().toISOString());
-    } catch (_e) {
-      // silently fail — session flag above ensures modal won't reappear
-    }
-  }
-
-  async function handleShareClick() {
-    if (!hasAcknowledged()) {
-      setShowFirstPostNote(true);
-      return;
-    }
+  function handleShareClick() {
     setShowPostForm(true);
   }
 
@@ -146,18 +87,6 @@ function CommunityFeedContent() {
             onCancel={() => setShowPostForm(false)}
           />
         )}
-
-      {/* First Post Gentle Note */}
-      {showFirstPostNote && (
-        <FirstPostModal
-          onConfirm={async () => {
-            await acknowledgeFirstPost();
-            setShowFirstPostNote(false);
-            setShowPostForm(true);
-          }}
-          onClose={() => setShowFirstPostNote(false)}
-        />
-      )}
 
         {/* Feed List — renders cached posts immediately; refreshes once auth is ready */}
         <FeedList
