@@ -291,7 +291,7 @@ export default function PostForm({ onPostCreated, onCancel }: PostFormProps) {
           <textarea
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            placeholder="Add some context for the community..."
+            placeholder=""
             autoFocus
             className="mobile-textarea w-full px-4 py-3 rounded-xl border border-space-whale-lavender/50 bg-space-whale-lavender/15 text-space-whale-navy placeholder:text-space-whale-navy/40 shadow-sm focus:outline-none focus:ring-2 focus:ring-space-whale-purple/40 focus:border-space-whale-purple/50 focus:bg-space-whale-lavender/20 transition-colors resize-none font-space-whale-body"
             rows={4}
@@ -490,9 +490,6 @@ export default function PostForm({ onPostCreated, onCancel }: PostFormProps) {
           <h2 className="text-xl sm:text-2xl font-space-whale-heading text-space-whale-navy">
             Share to Community Orbit
           </h2>
-          <p className="text-xs text-space-whale-purple/70 font-space-whale-body mt-0.5">
-            Your community can see this
-          </p>
         </div>
         {onCancel && (
           <button
